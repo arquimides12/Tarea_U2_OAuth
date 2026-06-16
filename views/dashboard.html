@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel protegido</title>
+    <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+    <main class="contenedor">
+        <section class="tarjeta">
+            <h1>Panel protegido</h1>
+            <p>Esta página solo se muestra si el usuario inició sesión correctamente.</p>
+
+            <div id="perfil" class="perfil">
+                <h2>Datos básicos obtenidos</h2>
+                <p><strong>Nombre:</strong> <span id="nombre"></span></p>
+                <p><strong>Correo:</strong> <span id="correo"></span></p>
+                <p><strong>ID Google:</strong> <span id="googleId"></span></p>
+
+                <h2>Foto de perfil</h2>
+                <img id="foto" src="" alt="Foto de perfil">
+            </div>
+
+            <button onclick="cerrarSesion()">Cerrar sesión</button>
+        </section>
+    </main>
+
+    <script>
+        async function cargarSesion() {
+            try {
+                const respuesta = await fetch("/api/session");
+                const data = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    window.location.href = "/login";
+                    return;
+                }
+
+                document.getElementById("nombre").textContent = data.user.name;
+                document.getElementById("correo").textContent = data.user.email;
+                document.getElementById("googleId").textContent = data.user.googleId;
+                document.getElementById("foto").src = data.user.picture;
+            } catch (error) {
+                console.error("Error al cargar sesión:", error);
+                window.location.href = "/login";
+            }
+        }
+
+        async function cerrarSesion() {
+            await fetch("/auth/logout", { method: "POST" });
+            window.location.href = "/login";
+        }
+
+        cargarSesion();
+    </script>
+</body>
+</html>
